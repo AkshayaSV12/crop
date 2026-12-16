@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamil Nadu Crop Price Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --g1:#1a5c2a;--g2:#2d8a45;--g3:#4caf6e;--g4:#a8e6ba;
+  --gl:#e8f5ec;--gp:#f4fbf6;--white:#ffffff;
+  --td:#142918;--tm:#3d5942;--tl:#7a9e82;
+  --gold:#c8a84b;--red:#e05252;
+  --shadow:0 8px 32px rgba(26,92,42,0.12);
+  --border:rgba(45,138,69,0.15);--r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--gp);color:var(--td);min-height:100vh;overflow-x:hidden;}
+
+/* NAV */
+nav{background:var(--white);height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(26,92,42,.07);}
+.nav-logo{display:flex;align-items:center;gap:12px;cursor:pointer;}
+.nav-logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--g2),var(--g1));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.nav-logo-text{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--g1);line-height:1.2;}
+.nav-logo-text small{display:block;font-size:11px;font-family:'DM Sans',sans-serif;font-weight:500;color:var(--tl);letter-spacing:.5px;}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.live-pill{display:flex;align-items:center;gap:7px;background:var(--gl);border:1px solid var(--border);border-radius:30px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--g2);}
+.dot{width:7px;height:7px;background:#2ecc71;border-radius:50%;animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.lang-switcher{display:flex;gap:4px;background:var(--gl);border:1px solid var(--border);border-radius:30px;padding:4px;}
+.lang-btn{border:none;background:transparent;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;color:var(--tl);transition:all .2s;white-space:nowrap;}
+.lang-btn.active{background:var(--g2);color:#fff;}
+
+/* SOURCE BADGE */
+.source-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.4px;}
+.source-badge.live{background:#e6f9ee;color:#1e7e44;border:1px solid #b8e6c8;}
+.source-badge.fallback{background:#fff8e1;color:#a0720a;border:1px solid #f0d890;}
+
+/* WIZARD */
+.wizard-bar{background:var(--white);border-bottom:1px solid var(--border);padding:16px 40px;display:flex;align-items:center;justify-content:center;}
+.step-wrap{display:flex;align-items:center;}
+.step-node{display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px 14px;border-radius:30px;transition:background .2s;}
+.step-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;border:2px solid var(--border);background:var(--white);color:var(--tl);transition:all .3s;flex-shrink:0;}
+.step-label{font-size:13px;font-weight:500;color:var(--tl);white-space:nowrap;transition:color .2s;}
+.step-connector{width:50px;height:2px;background:var(--border);margin:0 4px;transition:background .3s;flex-shrink:0;}
+.step-node.done .step-circle{background:var(--g2);border-color:var(--g2);color:#fff;}
+.step-node.done .step-label{color:var(--g2);}
+.step-node.active .step-circle{background:var(--g1);border-color:var(--g1);color:#fff;box-shadow:0 0 0 4px rgba(45,138,69,.2);}
+.step-node.active .step-label{color:var(--g1);font-weight:700;}
+.step-connector.done{background:var(--g2);}
+
+/* PAGES */
+.page{display:none;animation:fadeUp .4s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,#42b86a 100%);padding:70px 40px 0;display:flex;align-items:flex-end;gap:50px;overflow:hidden;position:relative;min-height:360px;}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");}
+.hero-left{flex:1;padding-bottom:50px;position:relative;z-index:1;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#d4f5de;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:6px 16px;border-radius:30px;margin-bottom:20px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(32px,4.5vw,54px);font-weight:900;color:#fff;line-height:1.1;margin-bottom:16px;}
+.hero h1 em{color:#a8f0be;font-style:normal;}
+.hero p{color:rgba(255,255,255,.82);font-size:16px;line-height:1.7;max-width:480px;font-weight:300;margin-bottom:30px;}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--g1);padding:14px 30px;border-radius:14px;font-weight:700;font-size:16px;border:none;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 20px rgba(0,0,0,.15);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.2);}
+.hero-right{position:relative;z-index:1;flex-shrink:0;}
+.hero-farmer-img{width:270px;display:block;border-radius:18px 18px 0 0;filter:drop-shadow(-6px 0 20px rgba(0,0,0,.25));}
+
+/* PAGE INNER */
+.page-inner{max-width:1100px;margin:0 auto;padding:40px 32px;}
+.page-header{margin-bottom:28px;}
+.step-indicator{display:inline-flex;align-items:center;gap:8px;background:var(--gl);border:1px solid var(--border);color:var(--g2);font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:12px;}
+.page-header h2{font-family:'Playfair Display',serif;font-size:30px;color:var(--g1);margin-bottom:6px;}
+.page-header p{color:var(--tm);font-size:14px;}
+
+/* DISTRICT GRID */
+.district-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;}
+.district-card{background:var(--white);border-radius:14px;padding:18px 14px;text-align:center;border:2px solid var(--border);cursor:pointer;transition:all .2s;position:relative;}
+.district-card:hover{border-color:var(--g3);transform:translateY(-3px);box-shadow:var(--shadow);}
+.district-card.selected{border-color:var(--g2);background:var(--gl);box-shadow:0 0 0 3px rgba(45,138,69,.15);}
+.dist-icon{font-size:28px;margin-bottom:8px;}
+.dist-name{font-weight:600;font-size:13px;color:var(--td);}
+.dist-check{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--g2);color:#fff;font-size:11px;display:none;align-items:center;justify-content:center;}
+.district-card.selected .dist-check{display:flex;}
+
+/* CROP GRID */
+.crop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:18px;}
+.crop-card{background:var(--white);border-radius:18px;overflow:hidden;border:2px solid var(--border);cursor:pointer;transition:all .2s;position:relative;}
+.crop-card:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(26,92,42,.15);border-color:var(--g3);}
+.crop-card.selected{border-color:var(--g2);box-shadow:0 0 0 4px rgba(45,138,69,.15);}
+.crop-img{height:130px;overflow:hidden;background:var(--gl);display:flex;align-items:center;justify-content:center;}
+.crop-img img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+.crop-card:hover .crop-img img{transform:scale(1.08);}
+.crop-emoji-fb{font-size:56px;}
+.crop-body{padding:14px;}
+.crop-name{font-weight:700;font-size:14px;}
+.crop-base{font-size:12px;color:var(--tl);margin-top:3px;}
+.crop-chg{font-size:12px;font-weight:600;margin-top:5px;}
+.up{color:#27ae60;}.down{color:var(--red);}
+.crop-sel-badge{position:absolute;top:8px;right:8px;background:var(--g2);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;display:none;}
+.crop-card.selected .crop-sel-badge{display:block;}
+
+/* LOADING SPINNER */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(20,41,24,.6);z-index:1000;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+.loading-overlay.active{display:flex;}
+.spinner{width:56px;height:56px;border:5px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin 0.85s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{color:#fff;font-size:15px;font-weight:600;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--g1);color:#fff;padding:14px 22px;border-radius:14px;font-size:13px;font-weight:600;z-index:2000;transform:translateY(80px);opacity:0;transition:all .35s;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.25);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.warn{background:#c8a84b;}
+.toast.err{background:var(--red);}
+
+/* PRICE PAGE */
+.price-hero{background:linear-gradient(135deg,var(--g1),var(--g2));padding:32px 40px;position:relative;overflow:hidden;}
+.price-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");}
+.ph-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:28px;position:relative;z-index:1;flex-wrap:wrap;}
+.ph-crop-img{width:100px;height:100px;border-radius:16px;overflow:hidden;border:3px solid rgba(255,255,255,.3);flex-shrink:0;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;}
+.ph-crop-img img{width:100%;height:100%;object-fit:cover;}
+.ph-emoji{font-size:52px;}
+.ph-text .breadcrumb{color:rgba(255,255,255,.65);font-size:13px;margin-bottom:6px;}
+.ph-text h2{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:#fff;margin-bottom:6px;}
+.ph-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.ph-tag{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;}
+
+/* QTY */
+.qty-section{max-width:1100px;margin:0 auto;padding:28px 32px 0;}
+.qty-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--g1);margin-bottom:16px;}
+.qty-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;}
+.qty-btn{padding:10px 20px;border-radius:30px;border:2px solid var(--border);background:var(--white);color:var(--tm);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;}
+.qty-btn:hover{border-color:var(--g3);color:var(--g2);}
+.qty-btn.active{background:var(--g1);border-color:var(--g1);color:#fff;box-shadow:0 4px 14px rgba(26,92,42,.25);}
+
+/* PRICE DISPLAY */
+.price-display{background:var(--white);border-radius:18px;padding:24px 28px;border:2px solid var(--border);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.price-display-left .qty-label{font-size:13px;color:var(--tl);font-weight:500;margin-bottom:4px;}
+.price-display-left .computed-price{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:var(--g1);line-height:1;}
+.price-display-left .computed-price small{font-size:18px;color:var(--tl);font-family:'DM Sans',sans-serif;font-weight:400;}
+.price-display-right{text-align:right;}
+.price-display-right .base-note{font-size:12px;color:var(--tl);margin-bottom:6px;}
+.price-range{display:flex;gap:14px;}
+.pr-item{text-align:center;background:var(--gp);border-radius:10px;padding:10px 16px;border:1px solid var(--border);}
+.pr-val{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--g1);}
+.pr-label{font-size:11px;color:var(--tl);font-weight:500;}
+
+/* CONTENT */
+.price-content{max-width:1100px;margin:0 auto;padding:24px 32px;}
+.two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;margin-bottom:24px;}
+.card{background:var(--white);border-radius:var(--r);padding:22px;border:1px solid var(--border);box-shadow:var(--shadow);}
+.card-title{font-family:'Playfair Display',serif;font-size:16px;color:var(--g1);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.mandi-table{width:100%;border-collapse:collapse;}
+.mandi-table th{background:var(--gl);color:var(--g1);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;padding:9px 12px;text-align:left;}
+.mandi-table th:first-child{border-radius:7px 0 0 7px;}
+.mandi-table th:last-child{border-radius:0 7px 7px 0;}
+.mandi-table td{padding:11px 12px;border-bottom:1px solid var(--border);font-size:13px;}
+.mandi-table tr:last-child td{border-bottom:none;}
+.mandi-table tr:hover td{background:var(--gp);}
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.metric{background:var(--gp);border-radius:12px;padding:16px;border:1px solid var(--border);text-align:center;}
+.metric-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--g1);}
+.metric-label{font-size:11px;color:var(--tl);font-weight:500;margin-top:3px;}
+
+/* CHART */
+.chart-box{background:var(--white);border-radius:var(--r);padding:22px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:24px;}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;}
+.chart-title-area{font-family:'Playfair Display',serif;font-size:16px;color:var(--g1);display:flex;align-items:center;gap:8px;}
+.chart-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.chart-tab{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);color:var(--tl);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+.chart-tab:hover{border-color:var(--g3);color:var(--g2);}
+.chart-tab.active{background:var(--g2);border-color:var(--g2);color:#fff;}
+.chart-select{padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);color:var(--tm);font-size:12px;font-weight:600;cursor:pointer;outline:none;}
+.chart-box canvas{width:100%!important;height:220px!important;}
+.chart-summary{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;}
+.chart-sum-item{background:var(--gp);border:1px solid var(--border);border-radius:10px;padding:10px 14px;flex:1;min-width:100px;text-align:center;}
+.chart-sum-val{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--g1);}
+.chart-sum-label{font-size:10px;color:var(--tl);font-weight:500;margin-top:2px;}
+
+/* DISTRICT PRICE CARD */
+.dist-price-card{background:linear-gradient(135deg,#f0faf3,#e4f5e9);border:1.5px solid rgba(45,138,69,.22);border-radius:var(--r);padding:22px;margin-bottom:24px;}
+.dist-price-card-top{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.dist-price-icon{background:var(--g2);color:#fff;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.dist-price-card-top h4{font-family:'Playfair Display',serif;font-size:17px;color:var(--g1);}
+.dist-price-card-top span{font-size:11px;color:var(--tl);}
+.dist-price-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;}
+.dist-price-item{background:#fff;border-radius:12px;padding:14px 12px;text-align:center;border:1px solid var(--border);}
+.dist-price-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--g1);}
+.dist-price-label{font-size:11px;color:var(--tl);font-weight:500;margin-top:3px;}
+.dist-price-badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;margin-top:6px;}
+.dist-price-badge.up{background:#e8f8ee;color:#27ae60;}
+.dist-price-badge.down{background:#fdecea;color:#e05252;}
+
+/* NAV ACTIONS */
+.nav-actions{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto;padding:20px 32px 44px;}
+.btn-back{display:flex;align-items:center;gap:8px;background:var(--white);color:var(--g1);padding:11px 22px;border-radius:12px;font-weight:600;font-size:14px;border:2px solid var(--border);cursor:pointer;transition:all .2s;}
+.btn-back:hover{border-color:var(--g2);background:var(--gl);}
+.btn-next{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--g2),var(--g1));color:#fff;padding:12px 28px;border-radius:12px;font-weight:700;font-size:15px;border:none;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 16px rgba(26,92,42,.25);}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(26,92,42,.3);}
+.btn-next:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+footer{background:var(--g1);color:rgba(255,255,255,.7);text-align:center;padding:20px;font-size:13px;margin-top:10px;}
+footer strong{color:#a8f0be;}
+
+/* Skeleton shimmer */
+.skeleton{background:linear-gradient(90deg,#e8f5ec 25%,#f4fbf6 50%,#e8f5ec 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+@media(max-width:768px){
+  nav{padding:0 12px;height:auto;min-height:68px;flex-wrap:wrap;gap:8px;padding:8px 12px;}
+  .wizard-bar{padding:10px 16px;}
+  .step-label{display:none;}
+  .step-connector{width:28px;}
+  .hero{padding:36px 20px 0;flex-direction:column;}
+  .hero-right{align-self:center;}
+  .hero-farmer-img{width:100%;max-width:260px;}
+  .page-inner{padding:20px 16px;}
+  .district-grid{grid-template-columns:repeat(3,1fr);}
+  .crop-grid{grid-template-columns:repeat(2,1fr);}
+  .two-col{grid-template-columns:1fr;}
+  .price-content,.qty-section,.nav-actions{padding-left:16px;padding-right:16px;}
+  .price-hero{padding:24px 16px;}
+  .lang-switcher{flex-wrap:wrap;}
+  .chart-header{flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Fetching live prices…</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo" onclick="goTo(0)">
+    <div class="nav-logo-icon">🌾</div>
+    <div class="nav-logo-text">
+      <span data-t="navTitle">Tamil Nadu</span>
+      <small data-t="navSub">Crop Price Analysis</small>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('ta')">தமிழ்</button>
+      <button class="lang-btn" onclick="setLang('te')">తెలుగు</button>
+      <button class="lang-btn" onclick="setLang('ml')">മലയാളം</button>
+      <button class="lang-btn" onclick="setLang('kn')">ಕನ್ನಡ</button>
+    </div>
+    <div class="live-pill"><div class="dot"></div> <span data-t="live">Live Prices</span></div>
+  </div>
+</nav>
+
+<!-- WIZARD BAR -->
+<div class="wizard-bar">
+  <div class="step-wrap">
+    <div class="step-node active" id="sn0" onclick="goTo(0)">
+      <div class="step-circle" id="sc0">1</div>
+      <div class="step-label" data-t="s0">Home</div>
+    </div>
+    <div class="step-connector" id="conn0"></div>
+    <div class="step-node" id="sn1" onclick="selDistrict&&goTo(1)">
+      <div class="step-circle" id="sc1">2</div>
+      <div class="step-label" data-t="s1">District</div>
+    </div>
+    <div class="step-connector" id="conn1"></div>
+    <div class="step-node" id="sn2" onclick="selDistrict&&goTo(2)">
+      <div class="step-circle" id="sc2">3</div>
+      <div class="step-label" data-t="s2">Crop</div>
+    </div>
+    <div class="step-connector" id="conn2"></div>
+    <div class="step-node" id="sn3">
+      <div class="step-circle" id="sc3">4</div>
+      <div class="step-label" data-t="s3">Prices</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 0 – HOME -->
+<div class="page active" id="page0">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-badge">🌾 <span data-t="heroTag">Real-Time Agmarknet Prices</span></div>
+      <h1 data-t="heroH1">Tamil Nadu<br>Crop <em>Price</em><br>Intelligence</h1>
+      <p data-t="heroP">Live mandi prices from 38 districts across Tamil Nadu. Powered by India's official Agmarknet database via data.gov.in.</p>
+      <button class="btn-primary" onclick="goTo(1)">
+        ▶ <span data-t="getStarted">Get Started</span>
+      </button>
+    </div>
+    <div class="hero-right">
+      <img src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=400&q=80"
+           alt="Farmer" class="hero-farmer-img"
+           onerror="this.style.display='none'">
+    </div>
+  </div>
+  <footer>
+    <strong>TN Crop Price Analysis v2</strong> &nbsp;·&nbsp; Data from <strong>Agmarknet / data.gov.in</strong> &nbsp;·&nbsp; Ministry of Agriculture &amp; Farmers Welfare
+  </footer>
+</div>
+
+<!-- PAGE 1 – DISTRICT -->
+<div class="page" id="page1">
+  <div class="page-inner">
+    <div class="page-header">
+      <div class="step-indicator">📍 <span data-t="s1">Step 2 — Select District</span></div>
+      <h2 data-t="distH">Choose Your District</h2>
+      <p data-t="distP">Select the Tamil Nadu district you want to check prices for.</p>
+    </div>
+    <div class="district-grid" id="districtGrid"></div>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-back" onclick="goTo(0)">← <span data-t="back">Back</span></button>
+    <button class="btn-next" id="distNext" onclick="goTo(2)" disabled>
+      <span data-t="next">Next</span> →
+    </button>
+  </div>
+</div>
+
+<!-- PAGE 2 – CROP -->
+<div class="page" id="page2">
+  <div class="page-inner">
+    <div class="page-header">
+      <div class="step-indicator">🌱 <span data-t="s2">Step 3 — Select Crop</span></div>
+      <h2 data-t="cropH">Choose a Crop</h2>
+      <p data-t="cropP">Select the commodity you want live price data for.</p>
+    </div>
+    <div class="crop-grid" id="cropGrid"></div>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-back" onclick="goTo(1)">← <span data-t="back">Back</span></button>
+    <button class="btn-next" id="cropNext" onclick="loadPricePage()" disabled>
+      <span data-t="viewPrices">View Prices</span> →
+    </button>
+  </div>
+</div>
+
+<!-- PAGE 3 – PRICES -->
+<div class="page" id="page3">
+  <!-- Price Hero -->
+  <div class="price-hero">
+    <div class="ph-inner">
+      <div class="ph-crop-img" id="phImg"><span class="ph-emoji">🌾</span></div>
+      <div class="ph-text">
+        <div class="breadcrumb" id="phBreadcrumb">Tamil Nadu › District › Crop</div>
+        <h2 id="phTitle">Loading…</h2>
+        <div class="ph-tags" id="phTags"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quantity Selector -->
+  <div class="qty-section">
+    <div class="qty-title" data-t="qtyTitle">💰 Calculate Price by Quantity</div>
+    <div class="qty-tabs" id="qtyTabs"></div>
+    <div class="price-display" id="priceDisplay">
+      <div class="price-display-left">
+        <div class="qty-label">Loading prices…</div>
+        <div class="computed-price skeleton" style="height:56px;width:200px;border-radius:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="price-content">
+    <!-- Chart -->
+    <div class="chart-box">
+      <div class="chart-header">
+        <div class="chart-title-area">📈 <span id="chartTitle">Weekly Price Trend</span></div>
+        <div class="chart-controls">
+          <button class="chart-tab active" id="tabWeek" onclick="switchChart('week')">This Week</button>
+          <button class="chart-tab" id="tabMonth" onclick="switchChart('month')">Monthly</button>
+          <select class="chart-select" id="monthSelect" style="display:none" onchange="switchChart('month')"></select>
+        </div>
+      </div>
+      <canvas id="priceChart"></canvas>
+      <div class="chart-summary" id="chartSummary"></div>
+    </div>
+
+    <!-- 2-col: Mandi Table + Metrics -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">🏪 <span data-t="mandiTitle">Local Mandi Prices</span></div>
+        <table class="mandi-table">
+          <thead>
+            <tr>
+              <th data-t="thMandi">Mandi</th>
+              <th data-t="thMin">Min</th>
+              <th data-t="thMax">Max</th>
+              <th data-t="thModal">Modal</th>
+              <th data-t="thTrend">Trend</th>
+            </tr>
+          </thead>
+          <tbody id="mandiBody">
+            <tr><td colspan="5" style="text-align:center;color:var(--tl);padding:20px;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">📊 <span data-t="metricsTitle">Key Metrics</span></div>
+        <div class="metrics-grid" id="metricsGrid">
+          <div class="metric"><div class="metric-val skeleton" style="height:30px;width:70px;margin:0 auto;"></div></div>
+          <div class="metric"><div class="metric-val skeleton" style="height:30px;width:70px;margin:0 auto;"></div></div>
+          <div class="metric"><div class="metric-val skeleton" style="height:30px;width:70px;margin:0 auto;"></div></div>
+          <div class="metric"><div class="metric-val skeleton" style="height:30px;width:70px;margin:0 auto;"></div></div>
+        </div>
+        <div style="margin-top:14px;padding:14px;background:var(--gp);border-radius:12px;border:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:600;color:var(--g2);margin-bottom:5px;">🌱 Season Info</div>
+          <div id="seasonInfo" style="font-size:12px;color:var(--tm);line-height:1.6;">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- District Comparison -->
+    <div class="dist-price-card">
+      <div class="dist-price-card-top">
+        <div class="dist-price-icon">🗺️</div>
+        <div>
+          <h4 id="distPriceTitle">District-wise Price Comparison</h4>
+          <span id="distPriceSubtitle">Loading…</span>
+        </div>
+      </div>
+      <div class="dist-price-grid" id="distPriceGrid">
+        <!-- skeleton -->
+        <div class="dist-price-item skeleton" style="height:110px;"></div>
+        <div class="dist-price-item skeleton" style="height:110px;"></div>
+        <div class="dist-price-item skeleton" style="height:110px;"></div>
+        <div class="dist-price-item skeleton" style="height:110px;"></div>
+        <div class="dist-price-item skeleton" style="height:110px;"></div>
+        <div class="dist-price-item skeleton" style="height:110px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-actions">
+    <button class="btn-back" onclick="goTo(2)">← <span data-t="back">Back</span></button>
+    <button class="btn-next" onclick="goTo(1)">🔄 <span data-t="newSearch">New Search</span></button>
+  </div>
+  <footer>
+    <strong>TN Crop Price Analysis v2</strong> &nbsp;·&nbsp; Data: <strong>Agmarknet / data.gov.in</strong> &nbsp;·&nbsp; Prices in ₹/kg (wholesale)
+  </footer>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONFIG — Backend API base URL
+// If running backend locally: http://localhost:3001
+// If deployed: change to your server URL
+// ═══════════════════════════════════════════════════════
+const API_BASE = 'http://localhost:3001/api';
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let selDistrict   = null;
+let selCrop       = null;
+let selQtyIdx     = 0;
+let curChartMode  = 'week';
+let chartInst     = null;
+let curPriceData  = null; // live API response
+let curCropObj    = null;
+let curLang       = 'en';
+
+// ═══════════════════════════════════════════════════════
+// LANGUAGE DATA
+// ═══════════════════════════════════════════════════════
+const LANG = {
+  en: {
+    navTitle:'Tamil Nadu',navSub:'Crop Price Analysis',live:'Live Prices',
+    s0:'Home',s1:'District',s2:'Crop',s3:'Prices',
+    heroTag:'Real-Time Agmarknet Prices',heroH1:'Tamil Nadu Crop Price Intelligence',
+    heroP:'Live mandi prices from 38 districts across Tamil Nadu. Powered by data.gov.in.',
+    getStarted:'Get Started',distH:'Choose Your District',distP:'Select the district to check prices for.',
+    cropH:'Choose a Crop',cropP:'Select the commodity you want price data for.',
+    qtyTitle:'💰 Calculate Price by Quantity',
+    back:'Back',next:'Next',viewPrices:'View Prices',newSearch:'New Search',
+    mandiTitle:'Local Mandi Prices',metricsTitle:'Key Metrics',
+    thMandi:'Mandi',thMin:'Min/kg',thMax:'Max/kg',thModal:'Modal/kg',thTrend:'Trend',
+    rising:'↑ Rising',falling:'↓ Falling',
+    minKg:'Min ₹/kg',maxKg:'Max ₹/kg',modalKg:'Modal ₹/kg',perKg:'Per kg',chgToday:'Today\'s Δ',
+    weekHigh:'Week High',weekLow:'Week Low',weekAvg:'Week Avg',weekChg:'Week Change',
+    mthHigh:'Month High',mthLow:'Month Low',mthAvg:'Month Avg',mthChg:'Month Change',
+    chartWeekly:'Weekly Price Trend',chartMonthly:'Monthly Price Trend',
+    tabWeek:'This Week',tabMonth:'Monthly',
+    distTitle:'District-wise Price Comparison',yourDistrict:'Your District',
+    modalKgLabel:'Modal ₹/kg',seasonNote:'Growing season for',inDistrict:'in',monitorNote:'Monitor market arrivals.',
+    liveData:'Realtime API',fallbackData:'Estimated Model',
+  },
+  ta: {
+    navTitle:'தமிழ்நாடு',navSub:'பயிர் விலை பகுப்பாய்வு',live:'நேரடி விலைகள்',
+    s0:'முகப்பு',s1:'மாவட்டம்',s2:'பயிர்',s3:'விலைகள்',
+    heroTag:'நேரடி அகமார்க்நெட் விலைகள்',heroH1:'தமிழ்நாடு பயிர் விலை நுண்ணறிவு',
+    heroP:'38 மாவட்டங்களில் நேரடி மண்டி விலைகள். data.gov.in மூலம்.',
+    getStarted:'தொடங்கு',distH:'உங்கள் மாவட்டம் தேர்ந்தெடுக்கவும்',distP:'விலைகளை சரிபார்க்க மாவட்டம் தேர்ந்தெடுக்கவும்.',
+    cropH:'பயிர் தேர்ந்தெடுக்கவும்',cropP:'விலை தகவலை விரும்பும் பண்டத்தை தேர்ந்தெடுக்கவும்.',
+    qtyTitle:'💰 அளவு மூலம் விலை கணக்கிடுங்கள்',
+    back:'பின்',next:'அடுத்து',viewPrices:'விலைகள் காண்க',newSearch:'புதிய தேடல்',
+    mandiTitle:'உள்ளூர் மண்டி விலைகள்',metricsTitle:'முக்கிய அளவீடுகள்',
+    thMandi:'மண்டி',thMin:'குறை/கிகி',thMax:'அதிக/கிகி',thModal:'மோடல்/கிகி',thTrend:'போக்கு',
+    rising:'↑ உயர்கிறது',falling:'↓ குறைகிறது',
+    minKg:'குறைந்தபட்சம் ₹/கிகி',maxKg:'அதிகபட்சம் ₹/கிகி',modalKg:'மோடல் ₹/கிகி',perKg:'ஒரு கிகி',chgToday:'இன்றைய மாற்றம்',
+    weekHigh:'வார உயர்வு',weekLow:'வார தாழ்வு',weekAvg:'வார சராசரி',weekChg:'வார மாற்றம்',
+    mthHigh:'மாத உயர்வு',mthLow:'மாத தாழ்வு',mthAvg:'மாத சராசரி',mthChg:'மாத மாற்றம்',
+    chartWeekly:'வாரம் விலை போக்கு',chartMonthly:'மாதம் விலை போக்கு',
+    tabWeek:'இந்த வாரம்',tabMonth:'மாதாந்திரம்',
+    distTitle:'மாவட்டவாரி விலை ஒப்பீடு',yourDistrict:'உங்கள் மாவட்டம்',
+    modalKgLabel:'மோடல் ₹/கிகி',seasonNote:'சாகுபடி காலம்',inDistrict:'இல்',monitorNote:'சந்தை வரவுகளை கண்காணிக்கவும்.',
+    liveData:'நேரடி API',fallbackData:'மதிப்பீடு மாதிரி',
+    districtNames:{
+      'Chennai':'சென்னை','Coimbatore':'கோயம்புத்தூர்','Madurai':'மதுரை',
+      'Tiruchirappalli':'திருச்சிராப்பள்ளி','Salem':'சேலம்','Tirunelveli':'திருநெல்வேலி',
+      'Tiruppur':'திருப்பூர்','Erode':'ஈரோடு','Vellore':'வேலூர்','Thoothukudi':'தூத்துக்குடி',
+      'Dindigul':'திண்டுக்கல்','Thanjavur':'தஞ்சாவூர்','Ranipet':'ராணிப்பேட்டை','Sivaganga':'சிவகங்கை',
+      'Virudhunagar':'விருதுநகர்','Nagapattinam':'நாகப்பட்டினம்','Kanyakumari':'கன்னியாகுமரி',
+      'Dharmapuri':'தர்மபுரி','Krishnagiri':'கிருஷ்ணகிரி','Namakkal':'நாமக்கல்',
+      'Karur':'கரூர்','Perambalur':'பெரம்பலூர்','Ariyalur':'அரியலூர்','Cuddalore':'கடலூர்',
+      'Villupuram':'விழுப்புரம்','Kallakurichi':'கள்ளக்குறிச்சி','Tiruvannamalai':'திருவண்ணாமலை',
+      'Tiruvallur':'திருவள்ளூர்','Kancheepuram':'காஞ்சிபுரம்','Chengalpattu':'செங்கல்பட்டு',
+      'Pudukkottai':'புதுக்கோட்டை','Tiruvarur':'திருவாரூர்','Mayiladuthurai':'மயிலாடுதுறை',
+      'Nilgiris':'நீலகிரி','Tenkasi':'தென்காசி','Ramanathapuram':'ராமநாதபுரம்',
+      'Theni':'தேனி','Tiruchendur':'திருச்செந்தூர்',
+    },
+    cropNames:{
+      rice:'அரிசி (நெல்)',tomato:'தக்காளி',onion:'வெங்காயம்',banana:'வாழை',coconut:'தேங்காய்',
+      tapioca:'மரவள்ளி',sugarcane:'கரும்பு',groundnut:'நிலக்கடலை',maize:'மக்காச்சோளம்',
+      cotton:'பருத்தி',potato:'உருளைக்கிழங்கு',brinjal:'கத்தரிக்காய்',
+    },
+    seasons:{
+      rice:'கரீஃப் – ஆகஸ்ட் முதல் நவம்பர்',tomato:'அக்டோபர் – ஜனவரி (உச்சம்)',onion:'ரபி – நவம்பர் முதல் மார்ச்',
+      banana:'ஆண்டு முழுவதும்',coconut:'ஆண்டு முழுவதும்',tapioca:'வருடாந்திர அறுவடை',
+      sugarcane:'அக்டோபர் – ஏப்ரல்',groundnut:'கரீஃப் – செப்டம்பர் முதல் நவம்பர்',
+      maize:'கரீஃப் – ஜூலை முதல் அக்டோபர்',cotton:'கரீஃப் – செப்டம்பர் முதல் பிப்ரவரி',
+      potato:'ரபி – அக்டோபர் முதல் பிப்ரவரி',brinjal:'ஆண்டு முழுவதும்',
+    },
+  },
+  te:{
+    navTitle:'తమిళనాడు',navSub:'పంట ధర విశ్లేషణ',live:'లైవ్ ధరలు',
+    s0:'హోమ్',s1:'జిల్లా',s2:'పంట',s3:'ధరలు',
+    heroTag:'రియల్-టైమ్ అగ్‌మార్క్‌నెట్ ధరలు',heroH1:'తమిళనాడు పంట ధర నిఘా',
+    heroP:'38 జిల్లాల్లో లైవ్ మండి ధరలు. data.gov.in ద్వారా.',
+    getStarted:'ప్రారంభించండి',distH:'మీ జిల్లా ఎంచుకోండి',distP:'ధరలు తనిఖీ చేయడానికి జిల్లా ఎంచుకోండి.',
+    cropH:'పంట ఎంచుకోండి',cropP:'ధర సమాచారం కోసం వస్తువు ఎంచుకోండి.',
+    qtyTitle:'💰 పరిమాణం ద్వారా ధర లెక్కించండి',
+    back:'వెనక',next:'తదుపరి',viewPrices:'ధరలు చూడండి',newSearch:'కొత్త శోధన',
+    mandiTitle:'స్థానిక మండి ధరలు',metricsTitle:'కీలక సూచికలు',
+    thMandi:'మండి',thMin:'కనిష్ట/కిలో',thMax:'గరిష్ట/కిలో',thModal:'మోడల్/కిలో',thTrend:'ట్రెండ్',
+    rising:'↑ పెరుగుతోంది',falling:'↓ తగ్గుతోంది',
+    minKg:'కనిష్ట ₹/కిలో',maxKg:'గరిష్ట ₹/కిలో',modalKg:'మోడల్ ₹/కిలో',perKg:'కిలోకు',chgToday:'నేటి మార్పు',
+    weekHigh:'వారం హై',weekLow:'వారం లో',weekAvg:'వారం సగటు',weekChg:'వారం మార్పు',
+    mthHigh:'నెల హై',mthLow:'నెల లో',mthAvg:'నెల సగటు',mthChg:'నెల మార్పు',
+    chartWeekly:'వారపు ధర ట్రెండ్',chartMonthly:'నెలవారీ ధర ట్రెండ్',
+    tabWeek:'ఈ వారం',tabMonth:'నెలవారీ',
+    distTitle:'జిల్లాల వారీ ధర పోలిక',yourDistrict:'మీ జిల్లా',
+    modalKgLabel:'మోడల్ ₹/కిలో',seasonNote:'సాగు సీజన్',inDistrict:'లో',monitorNote:'మార్కెట్ రాకలు పర్యవేక్షించండి.',
+    liveData:'రియల్‌టైమ్ API',fallbackData:'అంచనా మోడల్',
+  },
+  ml:{
+    navTitle:'തമിഴ്നാട്',navSub:'വിള വില വിശകലനം',live:'തത്സമയ വിലകൾ',
+    s0:'ഹോം',s1:'ജില്ല',s2:'വിള',s3:'വിലകൾ',
+    heroTag:'റിയൽ-ടൈം അഗ്‌മാർക്‌നെറ്റ് വിലകൾ',heroH1:'തമിഴ്നാട് വിള വില ഇന്റലിജൻസ്',
+    heroP:'38 ജില്ലകളിൽ ലൈവ് മണ്ടി വിലകൾ. data.gov.in വഴി.',
+    getStarted:'ആരംഭിക്കുക',distH:'നിങ്ങളുടെ ജില്ല തിരഞ്ഞെടുക്കുക',distP:'വിലകൾ പരിശോധിക്കാൻ ജില്ല തിരഞ്ഞെടുക്കുക.',
+    cropH:'വിള തിരഞ്ഞെടുക്കുക',cropP:'വില ഡാറ്റ ആവശ്യമായ ചരക്ക് തിരഞ്ഞെടുക്കുക.',
+    qtyTitle:'💰 അളവ് അനുസരിച്ച് വില കണക്കാക്കുക',
+    back:'പിന്നോട്ട്',next:'അടുത്തത്',viewPrices:'വിലകൾ കാണുക',newSearch:'പുതിയ തിരയൽ',
+    mandiTitle:'പ്രാദേശിക മണ്ടി വിലകൾ',metricsTitle:'പ്രധാന മെട്രിക്സ്',
+    thMandi:'മണ്ടി',thMin:'കുറഞ്ഞ/കിലോ',thMax:'ഉയർന്ന/കിലോ',thModal:'മോഡൽ/കിലോ',thTrend:'ട്രെൻഡ്',
+    rising:'↑ ഉയരുന്നു',falling:'↓ കുറയുന്നു',
+    minKg:'കുറഞ്ഞ ₹/കിലോ',maxKg:'ഉയർന്ന ₹/കിലോ',modalKg:'മോഡൽ ₹/കിലോ',perKg:'കിലോക്ക്',chgToday:'ഇന്നത്തെ മാറ്റം',
+    weekHigh:'വാര ഉയർന്നത്',weekLow:'വാര കുറഞ്ഞത്',weekAvg:'വാര ശരാശരി',weekChg:'വാര മാറ്റം',
+    mthHigh:'മാസ ഉയർന്നത്',mthLow:'മാസ കുറഞ്ഞത്',mthAvg:'മാസ ശരാശരി',mthChg:'മാസ മാറ്റം',
+    chartWeekly:'വാരാന്ത വില ട്രെൻഡ്',chartMonthly:'മാസം വില ട്രെൻഡ്',
+    tabWeek:'ഈ ആഴ്ച',tabMonth:'മാസം',
+    distTitle:'ജില്ലാ അടിസ്ഥാന വില താരതമ്യം',yourDistrict:'നിങ്ങളുടെ ജില്ല',
+    modalKgLabel:'മോഡൽ ₹/കിലോ',seasonNote:'കൃഷി സീസൺ',inDistrict:'ൽ',monitorNote:'വിപണി വരവ് നിരീക്ഷിക്കുക.',
+    liveData:'തത്സമയ API',fallbackData:'ഏകദേശ മോഡൽ',
+  },
+  kn:{
+    navTitle:'ತಮಿಳುನಾಡು',navSub:'ಬೆಳೆ ಬೆಲೆ ವಿಶ್ಲೇಷಣೆ',live:'ನೇರ ಬೆಲೆಗಳು',
+    s0:'ಮನೆ',s1:'ಜಿಲ್ಲೆ',s2:'ಬೆಳೆ',s3:'ಬೆಲೆಗಳು',
+    heroTag:'ರಿಯಲ್-ಟೈಮ್ ಅಗ್ಮಾರ್ಕ್ನೆಟ್ ಬೆಲೆಗಳು',heroH1:'ತಮಿಳುನಾಡು ಬೆಳೆ ಬೆಲೆ ಬುದ್ಧಿಮತ್ತೆ',
+    heroP:'38 ಜಿಲ್ಲೆಗಳಲ್ಲಿ ನೇರ ಮಂಡಿ ಬೆಲೆಗಳು. data.gov.in ಮೂಲಕ.',
+    getStarted:'ಪ್ರಾರಂಭಿಸಿ',distH:'ನಿಮ್ಮ ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ',distP:'ಬೆಲೆ ಪರಿಶೀಲಿಸಲು ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ.',
+    cropH:'ಬೆಳೆ ಆಯ್ಕೆಮಾಡಿ',cropP:'ಬೆಲೆ ಮಾಹಿತಿ ಬೇಕಾದ ಸರಕು ಆಯ್ಕೆಮಾಡಿ.',
+    qtyTitle:'💰 ಪ್ರಮಾಣದ ಮೂಲಕ ಬೆಲೆ ಲೆಕ್ಕ ಹಾಕಿ',
+    back:'ಹಿಂದೆ',next:'ಮುಂದೆ',viewPrices:'ಬೆಲೆಗಳು ನೋಡಿ',newSearch:'ಹೊಸ ಹುಡುಕಾಟ',
+    mandiTitle:'ಸ್ಥಳೀಯ ಮಂಡಿ ಬೆಲೆಗಳು',metricsTitle:'ಪ್ರಮುಖ ಮೆಟ್ರಿಕ್ಸ್',
+    thMandi:'ಮಂಡಿ',thMin:'ಕನಿಷ್ಠ/ಕಿಗ್ರಾ',thMax:'ಗರಿಷ್ಠ/ಕಿಗ್ರಾ',thModal:'ಮಾದರಿ/ಕಿಗ್ರಾ',thTrend:'ಟ್ರೆಂಡ್',
+    rising:'↑ ಏರುತ್ತಿದೆ',falling:'↓ ಇಳಿಯುತ್ತಿದೆ',
+    minKg:'ಕನಿಷ್ಠ ₹/ಕಿಗ್ರಾ',maxKg:'ಗರಿಷ್ಠ ₹/ಕಿಗ್ರಾ',modalKg:'ಮಾದರಿ ₹/ಕಿಗ್ರಾ',perKg:'ಕಿಗ್ರಾಗೆ',chgToday:'ಇಂದಿನ ಬದಲಾವಣೆ',
+    weekHigh:'ವಾರ ಉನ್ನತ',weekLow:'ವಾರ ಕನಿಷ್ಠ',weekAvg:'ವಾರ ಸರಾಸರಿ',weekChg:'ವಾರ ಬದಲಾವಣೆ',
+    mthHigh:'ತಿಂಗಳ ಉನ್ನತ',mthLow:'ತಿಂಗಳ ಕನಿಷ್ಠ',mthAvg:'ತಿಂಗಳ ಸರಾಸರಿ',mthChg:'ತಿಂಗಳ ಬದಲಾವಣೆ',
+    chartWeekly:'ವಾರ ಬೆಲೆ ಟ್ರೆಂಡ್',chartMonthly:'ತಿಂಗಳ ಬೆಲೆ ಟ್ರೆಂಡ್',
+    tabWeek:'ಈ ವಾರ',tabMonth:'ತಿಂಗಳ',
+    distTitle:'ಜಿಲ್ಲಾವಾರು ಬೆಲೆ ಹೋಲಿಕೆ',yourDistrict:'ನಿಮ್ಮ ಜಿಲ್ಲೆ',
+    modalKgLabel:'ಮಾದರಿ ₹/ಕಿಗ್ರಾ',seasonNote:'ಬೆಳೆ ಸೀಸನ್',inDistrict:'ಲ್ಲಿ',monitorNote:'ಮಾರುಕಟ್ಟೆ ಆಗಮನ ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ.',
+    liveData:'ರಿಯಲ್‌ಟೈಮ್ API',fallbackData:'ಅಂದಾಜು ಮಾದರಿ',
+  },
+};
+
+function t(k){ return (LANG[curLang]||LANG.en)[k]||LANG.en[k]||k; }
+function tDistrict(n){ return ((LANG[curLang]||{}).districtNames||{})[n]||n; }
+function tCrop(id){ return ((LANG[curLang]||{}).cropNames||{})[id]||LANG.en.cropNames?.[id]||id; }
+function tSeason(id){ return ((LANG[curLang]||{}).seasons||{})[id]||LANG.en.seasons?.[id]||''; }
+
+function setLang(lang){
+  curLang=lang;
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    const m=b.getAttribute('onclick').match(/'(\w+)'/);
+    if(m) b.classList.toggle('active',m[1]===lang);
+  });
+  applyTranslations();
+  buildDistrictGrid();
+  buildCropGrid();
+  if(document.getElementById('page3').classList.contains('active')) buildPricePageUI();
+}
+function applyTranslations(){
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    const v=t(el.getAttribute('data-t'));
+    if(v) el.textContent=v;
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// STATIC DATA
+// ═══════════════════════════════════════════════════════
+const DISTRICTS = [
+  {name:'Chennai',icon:'🏙️'},{name:'Coimbatore',icon:'🏭'},{name:'Madurai',icon:'🛕'},
+  {name:'Tiruchirappalli',icon:'🌉'},{name:'Salem',icon:'⛏️'},{name:'Tirunelveli',icon:'🌾'},
+  {name:'Tiruppur',icon:'🧵'},{name:'Erode',icon:'🌿'},{name:'Vellore',icon:'🏰'},
+  {name:'Thoothukudi',icon:'⚓'},{name:'Dindigul',icon:'🔒'},{name:'Thanjavur',icon:'🎺'},
+  {name:'Ranipet',icon:'🌳'},{name:'Sivaganga',icon:'🌊'},{name:'Virudhunagar',icon:'🌶️'},
+  {name:'Nagapattinam',icon:'🐟'},{name:'Kanyakumari',icon:'🌅'},{name:'Dharmapuri',icon:'🍋'},
+  {name:'Krishnagiri',icon:'🥭'},{name:'Namakkal',icon:'🥚'},{name:'Karur',icon:'🧶'},
+  {name:'Perambalur',icon:'🌱'},{name:'Ariyalur',icon:'🪨'},{name:'Cuddalore',icon:'🌊'},
+  {name:'Villupuram',icon:'🏡'},{name:'Kallakurichi',icon:'🌻'},{name:'Tiruvannamalai',icon:'🔥'},
+  {name:'Tiruvallur',icon:'🚂'},{name:'Kancheepuram',icon:'🕌'},{name:'Chengalpattu',icon:'🏗️'},
+  {name:'Pudukkottai',icon:'🌴'},{name:'Tiruvarur',icon:'🌾'},{name:'Mayiladuthurai',icon:'🛺'},
+  {name:'Nilgiris',icon:'🏔️'},{name:'Tenkasi',icon:'💧'},{name:'Ramanathapuram',icon:'🦀'},
+  {name:'Theni',icon:'🌂'},{name:'Tiruchendur',icon:'🙏'},
+];
+
+const CROPS = [
+  {id:'rice',      name:'Rice (Paddy)',   emoji:'🍚',priceKg:22,  min:18, max:28,  chg:+1.2,season:'Kharif – Aug to Nov',   img:'https://images.unsplash.com/photo-1536304929831-ee1ca9d44906?w=300&q=70'},
+  {id:'tomato',    name:'Tomato',         emoji:'🍅',priceKg:35,  min:25, max:55,  chg:+5.1,season:'Oct – Jan (peak)',       img:'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=300&q=70'},
+  {id:'onion',     name:'Onion',          emoji:'🧅',priceKg:28,  min:20, max:38,  chg:+1.8,season:'Rabi – Nov to Mar',     img:'https://images.unsplash.com/photo-1587735243615-c03f25aaff15?w=300&q=70'},
+  {id:'banana',    name:'Banana',         emoji:'🍌',priceKg:18,  min:12, max:26,  chg:+4.2,season:'Year-round',            img:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=300&q=70'},
+  {id:'coconut',   name:'Coconut',        emoji:'🥥',priceKg:22,  min:18, max:28,  chg:-0.5,season:'Year-round',            img:'https://images.unsplash.com/photo-1621244541684-3a3df3d61fc7?w=300&q=70'},
+  {id:'tapioca',   name:'Tapioca',        emoji:'🌿',priceKg:12,  min:9,  max:16,  chg:-1.2,season:'Annual harvest',        img:'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=300&q=70'},
+  {id:'sugarcane', name:'Sugarcane',      emoji:'🎋',priceKg:3.5, min:3,  max:4.2, chg:+0.3,season:'Oct – Apr',            img:'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=300&q=70'},
+  {id:'groundnut', name:'Groundnut',      emoji:'🥜',priceKg:75,  min:65, max:88,  chg:+2.0,season:'Kharif – Sep to Nov',  img:'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=300&q=70'},
+  {id:'maize',     name:'Maize',          emoji:'🌽',priceKg:18,  min:15, max:22,  chg:+3.0,season:'Kharif – Jul to Oct',  img:'https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=300&q=70'},
+  {id:'cotton',    name:'Cotton',         emoji:'🌸',priceKg:68,  min:62, max:75,  chg:+0.5,season:'Kharif – Sep to Feb',  img:'https://images.unsplash.com/photo-1516684669134-de6f7a7e0079?w=300&q=70'},
+  {id:'potato',    name:'Potato',         emoji:'🥔',priceKg:20,  min:15, max:28,  chg:-1.5,season:'Rabi – Oct to Feb',    img:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=300&q=70'},
+  {id:'brinjal',   name:'Brinjal',        emoji:'🍆',priceKg:24,  min:18, max:34,  chg:+2.8,season:'Year-round',           img:'https://images.unsplash.com/photo-1603048719539-9ecb4aa395e3?w=300&q=70'},
+];
+
+const QTY_OPTIONS=[
+  {label:'1 kg',kg:1},{label:'2 kg',kg:2},{label:'5 kg',kg:5},{label:'10 kg',kg:10},
+  {label:'25 kg',kg:25},{label:'50 kg',kg:50},
+  {label:'1 Quintal',kg:100},{label:'2 Quintal',kg:200},
+  {label:'5 Quintal',kg:500},{label:'10 Quintal',kg:1000},
+];
+
+const ALL_DISTRICTS = DISTRICTS.map(d=>d.name);
+
+// ═══════════════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════════════
+function showLoading(msg='Fetching live prices…'){
+  document.getElementById('loadingText').textContent=msg;
+  document.getElementById('loadingOverlay').classList.add('active');
+}
+function hideLoading(){ document.getElementById('loadingOverlay').classList.remove('active'); }
+
+let toastTimer=null;
+function showToast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast '+(type||'');
+  void el.offsetWidth;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION / WIZARD
+// ═══════════════════════════════════════════════════════
+let curPage=0;
+function goTo(page){
+  document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('active',i===page));
+  curPage=page;
+  // Update wizard
+  for(let i=0;i<4;i++){
+    const sn=document.getElementById('sn'+i);
+    if(!sn) continue;
+    sn.className='step-node';
+    if(i<page) sn.classList.add('done');
+    else if(i===page) sn.classList.add('active');
+  }
+  for(let i=0;i<3;i++){
+    const c=document.getElementById('conn'+i);
+    if(c) c.classList.toggle('done',i<page);
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════════════
+// PAGE 1 – DISTRICT GRID
+// ═══════════════════════════════════════════════════════
+function buildDistrictGrid(){
+  document.getElementById('districtGrid').innerHTML=DISTRICTS.map(d=>`
+    <div class="district-card ${selDistrict===d.name?'selected':''}" onclick="selectDistrict('${d.name}')">
+      <div class="dist-check">✓</div>
+      <div class="dist-icon">${d.icon}</div>
+      <div class="dist-name">${tDistrict(d.name)||d.name}</div>
+    </div>`).join('');
+}
+function selectDistrict(name){
+  selDistrict=name;
+  buildDistrictGrid();
+  document.getElementById('distNext').disabled=false;
+}
+
+// ═══════════════════════════════════════════════════════
+// PAGE 2 – CROP GRID
+// ═══════════════════════════════════════════════════════
+function buildCropGrid(){
+  document.getElementById('cropGrid').innerHTML=CROPS.map(c=>`
+    <div class="crop-card ${selCrop===c.id?'selected':''}" onclick="selectCrop('${c.id}')">
+      <span class="crop-sel-badge">✓ Selected</span>
+      <div class="crop-img">
+        <img src="${c.img}" alt="${c.name}" loading="lazy"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="crop-emoji-fb" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${c.emoji}</div>
+      </div>
+      <div class="crop-body">
+        <div class="crop-name">${tCrop(c.id)||c.name}</div>
+        <div class="crop-base">Base ₹${c.priceKg}/kg</div>
+        <div class="crop-chg ${c.chg>=0?'up':'down'}">${c.chg>=0?'▲':'▼'} ${Math.abs(c.chg)}% today</div>
+      </div>
+    </div>`).join('');
+}
+function selectCrop(id){
+  selCrop=id;
+  buildCropGrid();
+  document.getElementById('cropNext').disabled=false;
+}
+
+// ═══════════════════════════════════════════════════════
+// API CALLS TO BACKEND
+// ═══════════════════════════════════════════════════════
+async function apiFetch(path){
+  const res=await fetch(API_BASE+path);
+  if(!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function fetchLivePrice(crop,district){
+  return apiFetch(`/prices/live?crop=${encodeURIComponent(crop)}&district=${encodeURIComponent(district)}`);
+}
+async function fetchDistrictPrices(crop){
+  return apiFetch(`/prices/districts?crop=${encodeURIComponent(crop)}`);
+}
+async function fetchWeekHistory(crop,priceKg){
+  return apiFetch(`/history/week?crop=${encodeURIComponent(crop)}&priceKg=${priceKg}`);
+}
+async function fetchMonthHistory(crop,priceKg,year,month){
+  return apiFetch(`/history/month?crop=${encodeURIComponent(crop)}&priceKg=${priceKg}&year=${year}&month=${month}`);
+}
+
+// ═══════════════════════════════════════════════════════
+// PAGE 3 – LOAD PRICE PAGE
+// ═══════════════════════════════════════════════════════
+async function loadPricePage(){
+  if(!selDistrict||!selCrop) return;
+  goTo(3);
+  showLoading('Fetching live mandi prices…');
+
+  try {
+    curCropObj=CROPS.find(c=>c.id===selCrop);
+    // Fetch live prices
+    curPriceData=await fetchLivePrice(selCrop,selDistrict);
+    hideLoading();
+    buildPricePageUI();
+
+    // Show toast based on data source
+    if(curPriceData.source==='live'){
+      showToast('✅ Live Agmarknet data loaded','');
+    } else {
+      showToast('⚠️ Live API unavailable – showing estimated model prices','warn');
+    }
+  } catch(err) {
+    hideLoading();
+    console.error(err);
+    // Build fallback UI without backend
+    curPriceData={
+      priceKg: curCropObj.priceKg,
+      minKg:   curCropObj.min,
+      maxKg:   curCropObj.max,
+      mandis:  [],
+      source:  'offline',
+      asOf:    new Date().toISOString().slice(0,10),
+    };
+    buildPricePageUI();
+    showToast('❌ Backend not reachable. Showing static data.','err');
+  }
+}
+
+function buildPricePageUI(){
+  if(!curCropObj||!curPriceData) return;
+  const crop=curCropObj;
+  const data=curPriceData;
+  const distNameT=tDistrict(selDistrict)||selDistrict;
+  const cropNameT=tCrop(crop.id)||crop.name;
+  const seasonT=tSeason(crop.id)||crop.season;
+
+  // Price hero
+  document.getElementById('phBreadcrumb').textContent=`Tamil Nadu › ${distNameT} › ${cropNameT}`;
+  document.getElementById('phTitle').textContent=cropNameT;
+
+  const sourceLabel = data.source==='live' ? t('liveData') : t('fallbackData');
+  const sourceCls   = data.source==='live' ? 'live' : 'fallback';
+  const asOfDate    = data.asOf ? new Date(data.asOf).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : 'Latest';
+
+  document.getElementById('phTags').innerHTML=`
+    <span class="ph-tag">📍 ${distNameT}</span>
+    <span class="ph-tag">📅 ${seasonT}</span>
+    <span class="ph-tag">₹${data.priceKg} ${t('perKg')}</span>
+    <span class="source-badge ${sourceCls}">${data.source==='live'?'🟢':'🟡'} ${sourceLabel} · ${asOfDate}</span>`;
+
+  document.getElementById('phImg').innerHTML=`
+    <img src="${crop.img}" alt="${cropNameT}"
+         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+         style="width:100%;height:100%;object-fit:cover;"/>
+    <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:48px;">${crop.emoji}</div>`;
+
+  // Qty tabs
+  buildQtyTabs();
+
+  // Mandi table
+  const mandis=data.mandis||[];
+  document.getElementById('mandiBody').innerHTML=mandis.length
+    ? mandis.map(m=>`
+        <tr>
+          <td><strong>${m.name}</strong></td>
+          <td>₹${m.min}</td><td>₹${m.max}</td>
+          <td><strong>₹${m.modal}</strong></td>
+          <td class="${m.up?'up':'down'}">${m.up?t('rising'):t('falling')}</td>
+        </tr>`).join('')
+    : `<tr><td colspan="5" style="text-align:center;color:var(--tl);padding:20px;">No mandi data available for this selection.</td></tr>`;
+
+  // Metrics
+  const dayChg=crop.chg||0;
+  document.getElementById('metricsGrid').innerHTML=`
+    <div class="metric"><div class="metric-val">₹${data.minKg}</div><div class="metric-label">${t('minKg')}</div></div>
+    <div class="metric"><div class="metric-val">₹${data.maxKg}</div><div class="metric-label">${t('maxKg')}</div></div>
+    <div class="metric"><div class="metric-val">₹${data.priceKg}</div><div class="metric-label">${t('modalKg')}</div></div>
+    <div class="metric"><div class="metric-val ${dayChg>=0?'up':'down'}">${dayChg>=0?'+':''}${dayChg}%</div><div class="metric-label">${t('chgToday')}</div></div>`;
+
+  document.getElementById('seasonInfo').innerHTML=`
+    <strong style="color:var(--g1)">${seasonT}</strong><br>
+    ${t('seasonNote')} <strong>${cropNameT}</strong> ${t('inDistrict')} <strong>${distNameT}</strong>. ${t('monitorNote')}`;
+
+  // Setup chart
+  buildMonthSelect();
+  curChartMode='week';
+  document.getElementById('tabWeek').classList.add('active');
+  document.getElementById('tabMonth').classList.remove('active');
+  document.getElementById('monthSelect').style.display='none';
+  loadWeekChart();
+  updateChartTabsText();
+
+  // Load district comparison async
+  loadDistrictComparison();
+  applyTranslations();
+}
+
+// ═══════════════════════════════════════════════════════
+// QUANTITY SELECTOR
+// ═══════════════════════════════════════════════════════
+function buildQtyTabs(){
+  document.getElementById('qtyTabs').innerHTML=QTY_OPTIONS.map((q,i)=>`
+    <button class="qty-btn ${i===selQtyIdx?'active':''}" onclick="selectQty(${i})">${q.label}</button>`).join('');
+  updatePriceDisplay();
+}
+function selectQty(idx){
+  selQtyIdx=idx;
+  document.querySelectorAll('.qty-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  updatePriceDisplay();
+}
+function updatePriceDisplay(){
+  if(!curPriceData||!curCropObj) return;
+  const q=QTY_OPTIONS[selQtyIdx];
+  const modal=+(curPriceData.priceKg*q.kg).toFixed(2);
+  const minP =+(curPriceData.minKg  *q.kg).toFixed(2);
+  const maxP =+(curPriceData.maxKg  *q.kg).toFixed(2);
+  const cropT=tCrop(curCropObj.id)||curCropObj.name;
+  const distT=tDistrict(selDistrict)||selDistrict;
+  const srcTxt=curPriceData.source==='live'
+    ? `${t('liveData')} · ${curPriceData.asOf||'Today'}`
+    : t('fallbackData');
+  document.getElementById('priceDisplay').innerHTML=`
+    <div class="price-display-left">
+      <div class="qty-label">${q.label} — ${cropT} — ${distT}</div>
+      <div class="computed-price">₹${modal.toLocaleString('en-IN')} <small>modal</small></div>
+    </div>
+    <div class="price-display-right">
+      <div class="base-note">${t('perKg')}: ₹${curPriceData.priceKg}/kg (${distT}) · ${srcTxt}</div>
+      <div class="price-range">
+        <div class="pr-item"><div class="pr-val">₹${minP.toLocaleString('en-IN')}</div><div class="pr-label">Min</div></div>
+        <div class="pr-item"><div class="pr-val">₹${maxP.toLocaleString('en-IN')}</div><div class="pr-label">Max</div></div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// CHART
+// ═══════════════════════════════════════════════════════
+function buildMonthSelect(){
+  const sel=document.getElementById('monthSelect');
+  const today=new Date();
+  const yr=today.getFullYear(); const cur=today.getMonth();
+  const monthsEn=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  sel.innerHTML='';
+  for(let m=0;m<=cur;m++){
+    const opt=document.createElement('option');
+    opt.value=`${yr}-${m}`;
+    opt.textContent=`${monthsEn[m]} ${yr}`;
+    if(m===cur) opt.selected=true;
+    sel.appendChild(opt);
+  }
+}
+function updateChartTabsText(){
+  document.getElementById('tabWeek').textContent=t('tabWeek');
+  document.getElementById('tabMonth').textContent=t('tabMonth');
+}
+function switchChart(mode){
+  curChartMode=mode;
+  document.getElementById('tabWeek').classList.toggle('active',mode==='week');
+  document.getElementById('tabMonth').classList.toggle('active',mode==='month');
+  document.getElementById('monthSelect').style.display=mode==='month'?'inline-block':'none';
+  document.getElementById('chartTitle').textContent=mode==='week'?t('chartWeekly'):t('chartMonthly');
+  if(mode==='week') loadWeekChart();
+  else loadMonthChart();
+}
+
+async function loadWeekChart(){
+  if(!curPriceData) return;
+  try {
+    const data=await fetchWeekHistory(selCrop,curPriceData.priceKg);
+    drawChart(data.labels,data.prices,'week');
+  } catch(e) {
+    console.warn('Chart fallback');
+    drawChart([],[],'week');
+  }
+}
+async function loadMonthChart(){
+  if(!curPriceData) return;
+  const sel=document.getElementById('monthSelect');
+  const [yr,mo]=sel.value.split('-').map(Number);
+  try {
+    const data=await fetchMonthHistory(selCrop,curPriceData.priceKg,yr,mo);
+    drawChart(data.labels,data.prices,'month');
+  } catch(e) { console.warn('Chart fallback'); }
+}
+
+function drawChart(labels,prices,mode){
+  if(chartInst) chartInst.destroy();
+  const ctx=document.getElementById('priceChart').getContext('2d');
+  chartInst=new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[{
+      label:'₹/kg',data:prices,
+      borderColor:'#2d8a45',backgroundColor:'rgba(45,138,69,0.10)',
+      fill:true,tension:0.35,
+      pointBackgroundColor:'#2d8a45',pointBorderColor:'#fff',pointBorderWidth:2,
+      pointRadius:labels.length>15?3:5,
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'₹'+c.parsed.y+'/kg'}}},
+      scales:{
+        y:{grid:{color:'rgba(45,138,69,0.08)'},ticks:{color:'#7a9e82',callback:v=>'₹'+v}},
+        x:{grid:{display:false},ticks:{color:'#7a9e82',maxRotation:45,autoSkip:true,maxTicksLimit:labels.length>20?10:labels.length}}
+      }
+    }
+  });
+
+  if(prices.length<2) return;
+  const hi=Math.max(...prices); const lo=Math.min(...prices);
+  const avg=+(prices.reduce((a,b)=>a+b,0)/prices.length).toFixed(1);
+  const chg=+(((prices[prices.length-1]-prices[0])/prices[0])*100).toFixed(1);
+  const chgCls=chg>=0?'up':'down';
+  const HK=mode==='week'?t('weekHigh'):t('mthHigh');
+  const LK=mode==='week'?t('weekLow'):t('mthLow');
+  const AK=mode==='week'?t('weekAvg'):t('mthAvg');
+  const CK=mode==='week'?t('weekChg'):t('mthChg');
+  document.getElementById('chartSummary').innerHTML=`
+    <div class="chart-sum-item"><div class="chart-sum-val up">₹${hi}</div><div class="chart-sum-label">${HK}</div></div>
+    <div class="chart-sum-item"><div class="chart-sum-val down">₹${lo}</div><div class="chart-sum-label">${LK}</div></div>
+    <div class="chart-sum-item"><div class="chart-sum-val">₹${avg}</div><div class="chart-sum-label">${AK}</div></div>
+    <div class="chart-sum-item"><div class="chart-sum-val ${chgCls}">${chg>=0?'+':''}${chg}%</div><div class="chart-sum-label">${CK}</div></div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// DISTRICT COMPARISON
+// ═══════════════════════════════════════════════════════
+async function loadDistrictComparison(){
+  document.getElementById('distPriceTitle').textContent=`${tCrop(selCrop)||selCrop} — ${t('distTitle')}`;
+  document.getElementById('distPriceSubtitle').textContent=`${t('modalKgLabel')} · ${t('yourDistrict')}: ${tDistrict(selDistrict)||selDistrict}`;
+
+  let priceMap={};
+  try {
+    const res=await fetchDistrictPrices(selCrop);
+    priceMap=res.prices||{};
+  } catch(e) {
+    // Pure fallback
+    ALL_DISTRICTS.forEach(d=>{ priceMap[d]=(curPriceData||{}).priceKg||20; });
+  }
+
+  const basePrice=(curPriceData||{}).priceKg||20;
+  document.getElementById('distPriceGrid').innerHTML=ALL_DISTRICTS.map(d=>{
+    const price=priceMap[d]||basePrice;
+    const isSel=d===selDistrict;
+    const diff=+(((price-basePrice)/basePrice)*100).toFixed(1);
+    const clr=diff>=0?'up':'down';
+    const icon=(DISTRICTS.find(x=>x.name===d)||{}).icon||'🌾';
+    return `
+      <div class="dist-price-item" style="${isSel?'border:2px solid var(--g2);background:var(--gl);':''}">
+        <div style="font-size:18px;margin-bottom:4px;">${icon}</div>
+        <div style="font-size:11px;font-weight:600;color:var(--td);margin-bottom:6px;line-height:1.3;">${tDistrict(d)||d}</div>
+        <div class="dist-price-val">₹${price}</div>
+        <div class="dist-price-label">${t('perKg')}</div>
+        <span class="dist-price-badge ${clr}">${diff>=0?'▲':'▼'} ${Math.abs(diff)}%</span>
+        ${isSel?`<div style="font-size:10px;color:var(--g2);font-weight:700;margin-top:4px;">${t('yourDistrict')}</div>`:''}
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+buildDistrictGrid();
+buildCropGrid();
+applyTranslations();
+</script>
+</body>
+</html>

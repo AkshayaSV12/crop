@@ -15,6 +15,9 @@ const historyRoutes = require('./routes/history');
 const healthRoute   = require('./routes/health');
 
 const app  = express();
+// Trust Render's reverse proxy
+app.set('trust proxy', 1);
+
 const PORT = process.env.PORT || 3001;
 
 // ── Security & Middleware ────────────────────────────────────────────────────
